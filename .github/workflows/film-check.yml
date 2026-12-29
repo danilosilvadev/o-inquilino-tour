@@ -9,11 +9,11 @@ jobs:
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    strategy: { fail-fast: false, matrix: { part: [chromium, webkit, real] } }
+    strategy: { fail-fast: false, matrix: { part: [chromium, webkit] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run build
-      - run: npx playwright-core install --with-deps chromium webkit chrome
+      - run: npx playwright-core install --with-deps chromium webkit
       - run: mkdir -p site && cp -r dist site/o-inquilino-tour && node check/look.mjs ${{ matrix.part }}

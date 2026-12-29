@@ -14,7 +14,7 @@ class Player{ constructor(el,o){ this.o=o; this.t=0; this.s=-1; CALLS.push(['new
  getIframe(){return this.f} getCurrentTime(){return this.t} getPlayerState(){return this.s}
  loadVideoById(a){CALLS.push(['load',a]);this.t=a.startSeconds;this.set(1)} cueVideoById(a){CALLS.push(['cue',a]);this.t=a.startSeconds;this.set(5)} destroy(){CALLS.push(['destroy']);this.f.remove()} }
 window.YT={Player,PlayerState:S}; window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady(); })()`;
-const ID = { pt:'_4gmITpE7mU', en:'R-uJR9zrycM', es:'amNwJEVkbbk' };
+const WIDE = { pt:'_4gmITpE7mU', en:'R-uJR9zrycM', es:'amNwJEVkbbk' }, TALL = { pt:'e61MZiTcMzY', en:'0kkJ2N3fqqY', es:'bbq6PUtKbdk' };
 
 const each = async (list, fn, n = 4) => { const q = [...list]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); };
 const V = {
@@ -37,7 +37,7 @@ for (const [en, b] of Object.entries(engines)) {
     p.on('pageerror', (e) => errs.push(e.message));
     await p.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await p.goto(U + (l === 'pt' ? '' : `?lang=${l}`)); await p.waitForTimeout(500);
-    const tag = `${en} ${vn} ${l}`;
+    const tag = `${en} ${vn} ${l}`, ID = /^(phone|smallphone|tablet)$/.test(vn) ? TALL : WIDE;
     await p.screenshot({ path: `shots/${en}-${vn}-${l}-1-open.jpg`, type: 'jpeg', quality: 80 });
     const over = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const d = r('.door'), s = r('.strip'), L = r('#langs');
       return { fits: d.left >= 0 && d.right <= innerWidth && d.top >= 0 && d.bottom <= s.top + 1 && L.left >= 0 && L.right <= innerWidth + 1, scroll: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight }; });
@@ -68,17 +68,20 @@ for (const [en, b] of Object.entries(engines)) {
   { const c = await b.newContext({ ...V.computer }); const p = await c.newPage();
     await p.route('**/iframe_api', async (r) => { await new Promise((s) => setTimeout(s, 3000)); r.fulfill({ contentType: 'text/javascript', body: FAKE }); });
     await p.goto(U, { waitUntil: 'commit' }); await p.locator('#play').click(); await p.locator('[data-lang=es]').click(); await p.waitForTimeout(3600);
-    ok(`${en} slow script, language changed meanwhile`, await p.evaluate((id) => CALLS.length === 1 && CALLS[0][1] === id, ID.es)); await c.close(); }
+    ok(`${en} slow script, language changed meanwhile`, await p.evaluate((id) => CALLS.length === 1 && CALLS[0][1] === id, WIDE.es)); await c.close(); }
   { const c = await b.newContext({ ...V.computer }); const p = await c.newPage(); await p.route('**/iframe_api', (r) => r.abort()); await p.goto(U); await p.locator('#play').click(); await p.waitForTimeout(500);
-    ok(`${en} no script, plain player`, ((await p.locator('.film iframe').getAttribute('src')) ?? '').includes(ID.pt)); await p.locator('[data-lang=en]').click();
-    ok(`${en} no script, language`, ((await p.locator('.film iframe').getAttribute('src')) ?? '').includes(ID.en)); await c.close(); }
+    ok(`${en} no script, plain player`, ((await p.locator('.film iframe').getAttribute('src')) ?? '').includes(WIDE.pt)); await p.locator('[data-lang=en]').click();
+    ok(`${en} no script, language`, ((await p.locator('.film iframe').getAttribute('src')) ?? '').includes(WIDE.en)); await c.close(); }
   // 3. a vertical film once there is one, and turning the phone
   { const c = await b.newContext({ ...V.phone, defaultBrowserType: undefined }); const p = await c.newPage(); await p.route('**/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
-    await p.route('**/assets/*.js', async (r) => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replace(/tall:\s*null/g, 'tall:"TTTTTTTTTTT"') }); });
-    await p.goto(U); await p.locator('#play').click(); await p.waitForTimeout(300); ok(`${en} upright phone takes vertical`, await p.evaluate(() => CALLS[0][1] === 'TTTTTTTTTTT'));
+    await p.goto(U); await p.locator('#play').click(); await p.waitForTimeout(300); ok(`${en} upright phone takes vertical`, await p.evaluate((id) => CALLS[0][1] === id, TALL.pt));
     await p.screenshot({ path: `shots/${en}-phone-vertical-ready.jpg`, type: 'jpeg' });
     await p.evaluate(() => { P.t = 50; }); await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400);
-    ok(`${en} turned phone takes wide, same place`, await p.evaluate((id) => CALLS.at(-1)[1].videoId === id && CALLS.at(-1)[1].startSeconds === 50, ID.pt)); await c.close(); }
+    ok(`${en} turned phone takes wide, same place`, await p.evaluate((id) => CALLS.at(-1)[1].videoId === id && CALLS.at(-1)[1].startSeconds === 50, WIDE.pt));
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400); await p.locator('[data-lang=en]').click(); await p.waitForTimeout(200);
+    await p.evaluate(() => P.o.events.onError({ data: 150 })); await p.waitForTimeout(200);
+    ok(`${en} refused vertical falls back to wide`, await p.evaluate((id) => CALLS.at(-1)[1].videoId === id, WIDE.en) && (await p.locator('#note').textContent()) === 'turn the device');
+    await p.evaluate(() => P.o.events.onError({ data: 150 })); ok(`${en} refused wide says so`, (await p.locator('#note').textContent()).startsWith('the film did not open')); await c.close(); }
 }
 // 4. the real YouTube, for information: a data centre may be asked to sign in
 if (PART === 'real') {
