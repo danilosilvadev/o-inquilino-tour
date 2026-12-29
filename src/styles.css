@@ -1,11 +1,11 @@
-@font-face { font-family: "Instrument Serif"; src: url("/fonts/InstrumentSerif-Regular.ttf"); font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 300; src: url("/fonts/IBMPlexMono-Light.ttf"); font-display: swap; }
+/* The page is cut from the film: black, its dark cloth, the red thread of the
+   title, and small spaced capitals like the cards that name each canto. */
+@font-face { font-family: "Instrument Serif"; src: url("./art/InstrumentSerif-Regular.ttf"); font-display: swap; }
 
 :root {
-  --bone: #efe9dc;
-  --ash:  #9a9284;
-  --serif: "Instrument Serif", Georgia, serif;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --bone: #efe6d4;
+  --ash:  #b9b1a2;
+  --thread: #d4232b;
   /* the film is 2.4:1, so on a common screen it has black above and below it.
      The strip sits in that black and takes nothing from the picture. */
   --strip: calc(44px + env(safe-area-inset-bottom));
@@ -17,73 +17,94 @@
 html, body { height: 100%; overflow: hidden; background: #000; color: var(--bone); }
 body {
   position: fixed; inset: 0;
-  font: 300 0.72rem/1 var(--mono);
+  font: 400 0.84rem/1 "Instrument Serif", Georgia, serif;
+  letter-spacing: 0.26em; text-transform: uppercase;
   -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-a { color: inherit; text-underline-offset: 0.3em; }
-:focus-visible { outline: 1px solid var(--bone); outline-offset: 4px; }
+button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 1px solid var(--thread); outline-offset: 4px; }
 
 /* ── the film ──────────────────────────────────────── */
 .film { position: absolute; inset: 0 0 var(--strip); }
-.film iframe { display: block; width: 100%; height: 100%; border: 0; }
+.film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* a thread is pulled through the dark until the player is there to cover it */
+.film::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 180px; height: 1px; margin-left: -90px;
+  background: linear-gradient(90deg, transparent, var(--thread), transparent) no-repeat 0 0 / 60% 100%;
+  animation: pull 1600ms ease-in-out infinite alternate;
+}
+@keyframes pull { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 
 /* ── the way in ────────────────────────────────────── */
-.gate { position: absolute; inset: 0; }
-.plate {
-  position: absolute; inset: 0;
-  background: url("/img/plate.webp") 72% 40% / cover no-repeat;
-}
+.gate { position: absolute; inset: 0; isolation: isolate; animation: rise 1400ms ease both; }
+/* .door screens as a whole: the title's black falls away and the cloth shows */
+@keyframes rise { from { opacity: 0; } }
+.plate { position: absolute; inset: 0; background: url("./art/plate.webp") 72% 40% / cover no-repeat; }
 .plate::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to top, #000 0, rgb(0 0 0 / 0.55) 5rem, transparent 12rem);
+  background: linear-gradient(to top, #000 0, rgb(0 0 0 / 0.6) 4rem, transparent 11rem);
 }
-.door {
-  position: absolute; left: 7vw; top: 50%; transform: translateY(-54%);
-  display: flex; flex-direction: column; align-items: flex-start; gap: clamp(1.4rem, 4.4vh, 2.8rem);
-}
-h1 {
-  font: 400 clamp(3.4rem, 9vw, 9rem)/0.92 var(--serif);
-  max-width: 5.4em; letter-spacing: -0.01em;
-}
+/* the cloth on the left half of the plate is where the title is sewn */
+.door { position: absolute; left: 0; top: 46%; width: min(50vw, 98vh); transform: translateY(-50%); mix-blend-mode: screen; }
+h1 { position: relative; font: inherit; aspect-ratio: 12 / 5; }
+h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#stitch { display: block; width: 100%; height: 100%; object-fit: contain; background: none; pointer-events: none; }
+.below { padding-left: 13%; margin-top: -9%; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(1.3rem, 3.6vh, 2.2rem); }
+.by { color: var(--ash); font-size: 1rem; letter-spacing: 0.5em; }
 .play {
-  display: flex; align-items: center; gap: 0.9rem;
-  min-height: 52px; padding: 0 1.7rem 0 1.5rem;
-  border: 1px solid rgb(239 233 220 / 0.55); background: rgb(0 0 0 / 0.45);
-  font-size: 0.82rem; letter-spacing: 0.08em;
-  transition: background 240ms, color 240ms;
+  display: flex; align-items: center; gap: 1rem;
+  min-height: 52px; padding: 0 1.5rem;
+  border: 1px solid rgb(212 35 43 / 0.75); background: none;
+  font-size: 1rem; transition: background 300ms, border-color 300ms;
 }
-.play:hover { background: var(--bone); color: #000; }
-.tri { border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; }
-.links { display: flex; gap: 1.8rem; }
-.links a { padding: 0.8rem 0; color: var(--bone); }
+.play:hover { background: #a3141c; border-color: #a3141c; }
+.length { color: var(--ash); letter-spacing: 0.1em; transition: color 300ms; }
+.play:hover .length { color: var(--bone); }
+.tri { border: solid transparent; border-width: 5px 0 5px 9px; border-left-color: var(--thread); transition: border-color 300ms; }
+.play:hover .tri { border-left-color: var(--bone); }
+.links { display: flex; gap: 2rem; }
+.links a { padding: 0.9rem 0; color: var(--ash); transition: color 240ms; }
+.links a:hover { color: var(--bone); }
+
+/* ── the end: the word alone, as the cards are ─────── */
+body[data-state="end"] .plate { filter: brightness(0.42); }
+body[data-state="end"] #stitch, body[data-state="end"] .by, body[data-state="end"] .length { display: none; }
+body[data-state="end"] h1 { aspect-ratio: auto; padding: 0 0 clamp(1.6rem, 5vh, 3rem) 13%; }
+body[data-state="end"] h1 span { position: static; clip-path: none; width: auto; height: auto; font-size: clamp(1.8rem, 3.4vw, 3rem); letter-spacing: 0.62em; }
+body[data-state="end"] .below { margin-top: 0; }
 
 /* ── the strip ─────────────────────────────────────── */
 .strip {
   position: absolute; inset: auto 0 0; height: var(--strip);
   padding: 0 max(18px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(18px, env(safe-area-inset-left));
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  color: var(--ash);
+  color: #948b7d; font-size: 0.8rem; letter-spacing: 0.2em;
 }
-.note { min-width: 0; line-height: 1.35; }
+.note { min-width: 0; line-height: 1.4; color: var(--ash); }
+.note a { color: var(--bone); border-bottom: 1px solid var(--thread); }
 .langs { display: flex; margin-left: auto; }
 .langs button { min-height: 44px; padding: 0 0.7rem; transition: color 240ms; }
 .langs button:last-child { margin-right: -0.7rem; }
-.langs button:hover, .langs [aria-pressed="true"] { color: var(--bone); }
-.langs [aria-pressed="true"] { text-decoration: underline; text-underline-offset: 0.45em; text-decoration-thickness: 1px; }
+.langs button:hover { color: var(--bone); }
+.langs [aria-pressed="true"] { color: var(--bone); background: linear-gradient(var(--thread), var(--thread)) no-repeat 0.7rem calc(50% + 0.85em) / calc(100% - 1.6rem) 1px; }
 
 /* ── a phone held upright ──────────────────────────── */
 @media (orientation: portrait) {
-  /* the figure above, the words below it */
-  .plate { bottom: 34%; background-position: 74% 100%; }
-  .plate::after { background: linear-gradient(to top, #000 0, transparent 34%); }
-  .door { left: 0; right: 0; top: auto; bottom: calc(var(--strip) + 7vh); transform: none; align-items: center; text-align: center; }
-  h1 { font-size: clamp(3.4rem, 17vw, 7rem); max-width: none; }
+  /* the figure above, the title sewn on the black below it */
+  .plate { bottom: 33%; background-position: 74% 100%; }
+  .plate::after { background: linear-gradient(to top, #000 0, rgb(0 0 0 / 0.5) 14%, transparent 34%); }
+  .door { top: auto; bottom: calc(var(--strip) + 5vh); left: 50%; width: min(100vw, 62vh); transform: translateX(-50%); }
+  .below { align-items: center; padding: 0; margin-top: -8%; }
+  .by { margin-right: -0.5em; }
+  body[data-state="end"] h1 { padding-left: 0.62em; text-align: center; }
   .strip { justify-content: center; }
   .langs { margin: 0; }
+  .langs button { padding: 0 0.6rem; }
   .langs button:last-child { margin-right: 0; }
+  .langs [aria-pressed="true"] { background-position: 0.6rem calc(50% + 0.85em); background-size: calc(100% - 1.4rem) 1px; }
   /* there is always black under an upright film: room for the note above */
-  body[data-state="film"] { --strip: calc(84px + env(safe-area-inset-bottom)); }
+  body[data-state="film"] { --strip: calc(88px + env(safe-area-inset-bottom)); }
   body[data-state="film"] .strip { flex-direction: column; justify-content: flex-end; gap: 0.3rem; text-align: center; }
   body[data-state="film"] .langs { margin: 0 auto; }
 }
@@ -91,10 +112,12 @@ h1 {
 /* ── a phone on its side ───────────────────────────── */
 @media (orientation: landscape) and (max-height: 480px) {
   :root { --strip: calc(36px + env(safe-area-inset-bottom)); }
+  .strip { font-size: 0.72rem; }
   .langs button { min-height: 36px; }
-  .door { top: 46%; }
-  h1 { font-size: clamp(3rem, 19vh, 5rem); }
+  .door { left: env(safe-area-inset-left); top: 47%; }
   .play { min-height: 44px; }
+  .below { gap: 0.9rem; }
+  .links a { padding: 0.5rem 0; }
 }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }

@@ -1,27 +1,42 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{html}}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#000000" />
-  <title>O Inquilino</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <title>{{title}} · Dan Si</title>
+  <meta name="description" content="{{about}}" />
+  <link rel="canonical" href="{{url}}" />
+  {{alternates}}
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="{{url}}" />
+  <meta property="og:title" content="{{title}}" />
+  <meta property="og:description" content="{{about}}" />
+  <meta property="og:image" content="{{image}}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="{{root}}icon-64.png" sizes="64x64" type="image/png" />
+  <link rel="apple-touch-icon" href="{{root}}icon-180.png" />
   <link rel="preconnect" href="https://www.youtube.com" />
   <link rel="stylesheet" href="/src/styles.css" />
 </head>
-<body data-state="gate">
+<body data-state="gate" data-lang="{{lang}}">
   <main id="film" class="film" hidden></main>
 
   <section id="gate" class="gate">
     <div class="plate"></div>
     <div class="door">
-      <h1 id="title">O Inquilino</h1>
-      <button id="play" class="play" type="button"><span class="tri"></span><span id="playLabel">Assistir</span></button>
-      <nav id="links" class="links" hidden>
-        <a href="https://www.instagram.com/dansescritor">Instagram</a>
-        <a href="https://www.youtube.com/@dansescritor">YouTube</a>
-      </nav>
+      <h1><span id="title">{{title}}</span><video id="stitch" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></h1>
+      <div class="below">
+        <p class="by">Dan Si</p>
+        <button id="play" class="play" type="button"><span class="tri"></span><span id="playLabel">{{play}}</span><span class="length">32:49</span></button>
+        <nav id="links" class="links" hidden>
+          <a href="https://www.instagram.com/dansescritor">Instagram</a>
+          <a href="https://www.youtube.com/@dansescritor">YouTube</a>
+        </nav>
+      </div>
     </div>
   </section>
 

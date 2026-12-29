@@ -7,18 +7,3 @@ export const FILMS = {
   en: { wide: 'R-uJR9zrycM', tall: null },
   es: { wide: 'amNwJEVkbbk', tall: null },
 };
-
-export const WORDS = {
-  pt: {
-    html: 'pt-BR', title: 'O Inquilino', play: 'Assistir', end: 'Fim', again: 'Ver de novo',
-    turn: 'vire o aparelho', tap: 'toque no filme para começar', broken: 'o filme não abriu aqui', out: 'ver no YouTube',
-  },
-  en: {
-    html: 'en', title: 'The Tenant', play: 'Watch', end: 'End', again: 'Watch again',
-    turn: 'turn the device', tap: 'tap the film to begin', broken: 'the film did not open here', out: 'watch on YouTube',
-  },
-  es: {
-    html: 'es', title: 'El Inquilino', play: 'Ver', end: 'Fin', again: 'Ver de nuevo',
-    turn: 'gira el aparato', tap: 'toca la película para empezar', broken: 'la película no se abrió aquí', out: 'ver en YouTube',
-  },
-};
