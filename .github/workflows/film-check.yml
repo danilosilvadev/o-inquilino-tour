@@ -2,6 +2,7 @@ name: film-check
 on:
   push:
     branches: [film-check]
+concurrency: { group: film-check, cancel-in-progress: true }
 permissions:
   contents: read
 jobs:
