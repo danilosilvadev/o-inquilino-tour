@@ -26,7 +26,8 @@ const V = {
   smallphone: { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
   tablet: { ...devices['iPad (gen 7)'] },
 };
-const engines = { chromium: await chromium.launch(), webkit: await webkit.launch() };
+const PART = process.argv[2];
+const engines = PART === 'real' ? {} : { [PART]: await { chromium, webkit }[PART].launch() };
 
 for (const [en, b] of Object.entries(engines)) {
   // 1. the logic, with the stand-in
@@ -80,15 +81,27 @@ for (const [en, b] of Object.entries(engines)) {
     ok(`${en} turned phone takes wide, same place`, await p.evaluate((id) => CALLS.at(-1)[1].videoId === id && CALLS.at(-1)[1].startSeconds === 50, ID.pt)); await c.close(); }
 }
 // 4. the real YouTube, for information: a data centre may be asked to sign in
-const chrome = await chromium.launch({ channel: 'chrome' });
-await each([['chrome', chrome], ['webkit', engines.webkit]].flatMap((e) => ['computer', 'phone'].flatMap((v) => ['pt', 'en', 'es'].map((l) => [e, v, l]))), async ([[en, b], vn, l]) => {
+if (PART === 'real') {
+const chrome = await chromium.launch({ channel: 'chrome' }); const kit = await webkit.launch();
+await each([['chrome', chrome], ['webkit', kit]].flatMap((e) => ['computer', 'phone'].flatMap((v) => ['pt', 'en', 'es'].map((l) => [e, v, l]))), async ([[en, b], vn, l]) => {
   const o = { ...V[vn] }; delete o.defaultBrowserType;
   const c = await b.newContext(o); const p = await c.newPage(); await p.goto(U + `?lang=${l}`); await p.waitForTimeout(2500); await p.locator('#play').click(); await p.waitForTimeout(25000);
   const f = p.frames().find((f) => f.url().includes('/embed/'));
-  const info = f ? await f.evaluate(() => { const v = document.querySelector('video'); return { t: v?.currentTime, w: v?.videoWidth, h: v?.videoHeight, paused: v?.paused, muted: v?.muted, err: document.querySelector('.ytp-error')?.innerText?.slice(0, 200) }; }).catch((e) => e.message) : 'no frame';
+  const info = f ? await f.evaluate(() => { const v = document.querySelector('video'); return { t: v?.currentTime, w: v?.videoWidth, h: v?.videoHeight, paused: v?.paused, muted: v?.muted, err: document.querySelector('.ytp-error')?.innerText?.slice(0, 200), text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 200) }; }).catch((e) => e.message) : 'no frame';
   console.log('REAL', en, vn, l, JSON.stringify(info), 'note:', await p.locator('#note').textContent());
   await p.screenshot({ path: `shots/real-${en}-${vn}-${l}.jpg`, type: 'jpeg', quality: 85 });
   await c.close();
 });
-await chrome.close(); for (const b of Object.values(engines)) await b.close();
+await chrome.close(); await kit.close();
+}
+for (const b of Object.values(engines)) await b.close();
+// the pictures travel in the log, as one sheet for each shape
+{ const b = await chromium.launch(); const p = await b.newPage();
+  for (const [name, re, w, cols] of [['wide', /computer|bigscreen|smallwindow|phoneside/, 460, 3], ['tall', /phone(?!side)|tablet/, 230, 6]]) {
+    const fs_ = fs.readdirSync('shots').filter((f) => re.test(f)).sort(); if (!fs_.length) continue;
+    await p.setViewportSize({ width: cols * (w + 6), height: 600 });
+    await p.setContent(`<body style="margin:0;background:#777;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:6px;align-items:start">` + fs_.map((f) => `<div style="font:10px sans-serif">${f}<img style="width:100%;display:block" src="data:image/jpeg;base64,${fs.readFileSync('shots/' + f, 'base64')}"></div>`).join(''));
+    const j = (await p.screenshot({ fullPage: true, type: 'jpeg', quality: 72 })).toString('base64');
+    for (let i = 0; i < j.length; i += 8000) console.log(`SHEET ${PART}-${name} ${j.slice(i, i + 8000)}`);
+  } await b.close(); }
 console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);
