@@ -39,12 +39,14 @@ function write() {
   for (const b of langs.children) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
 }
 
-// the title stitches itself in; still, where movement is not wanted or refused
+// the title sews itself in; where movement is not wanted, or the browser
+// refuses it, it is there already sewn
 function sew() {
-  stitch.poster = STILL[lang];
-  if (calm.matches) return stitch.removeAttribute('src');
+  const still = () => { stitch.poster = STILL[lang]; stitch.removeAttribute('src'); stitch.load(); };
+  if (calm.matches) return still();
+  stitch.removeAttribute('poster');
   stitch.src = STITCH[lang];
-  stitch.play().catch(() => stitch.removeAttribute('src'));
+  stitch.play().catch((e) => { if (e.name !== 'AbortError') still(); });
 }
 
 // one quiet line in the strip under the film, never on top of the player
