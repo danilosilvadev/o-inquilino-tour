@@ -4,7 +4,7 @@
 
 *The Tenant* · *El Inquilino*
 
-The film of Dan Si's poem, in six cantos and thirty-two minutes, with the
+The film of Dan Si's poem, in six cantos (32:49), with the
 narration and the subtitles in Portuguese, English and Spanish.
 
 **[Watch it](https://danilosilvadev.github.io/o-inquilino-tour/)**
