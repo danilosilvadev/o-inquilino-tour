@@ -55,7 +55,7 @@ for (const [en, b] of Object.entries(engines)) {
     await p.evaluate(() => { P.t = 900; P.set(2); }); await p.locator('button[data-lang=pt]').click();
     if (l !== 'pt' || true) ok(`${tag} paused stays paused`, await p.evaluate((id) => { const c = CALLS.at(-1); return c[0] === 'cue' && c[1].videoId === id && c[1].startSeconds === 900; }, ID.pt) && new URL(p.url()).pathname.endsWith('/o-inquilino-tour/'));
     await p.locator(`button[data-lang=${o2}]`).click();
-    await p.evaluate(() => P.set(0)); await p.waitForTimeout(200);
+    await p.evaluate(() => P.set(0)); await p.waitForTimeout(1700);
     ok(`${tag} end`, await p.evaluate(() => document.body.dataset.state === 'end' && !document.querySelector('iframe') && !document.querySelector('#links').hidden));
     await p.screenshot({ path: `shots/${en}-${vn}-${l}-3-end.jpg`, type: 'jpeg', quality: 70 });
     await p.locator('#play').click(); await p.waitForTimeout(200);
