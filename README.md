@@ -28,4 +28,4 @@ its translations. The 24 plates are in `images/`.
 ## The earlier site
 
 Until December 2026 this was a poem to scroll through, drawn plate by plate. All
-of it, with its music and its art, is kept at the tag `scrolling-site`.
+of it, with its music and its art, is kept on the branch `scrolling-site`.
