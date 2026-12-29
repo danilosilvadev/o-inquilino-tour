@@ -16,6 +16,7 @@ class Player{ constructor(el,o){ this.o=o; this.t=0; this.s=-1; CALLS.push(['new
 window.YT={Player,PlayerState:S}; window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady(); })()`;
 const ID = { pt:'_4gmITpE7mU', en:'R-uJR9zrycM', es:'amNwJEVkbbk' };
 
+const each = async (list, fn, n = 4) => { const q = [...list]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); };
 const V = {
   computer: { viewport: { width: 1440, height: 810 } },
   bigscreen: { viewport: { width: 1920, height: 1080 } },
@@ -29,7 +30,7 @@ const engines = { chromium: await chromium.launch(), webkit: await webkit.launch
 
 for (const [en, b] of Object.entries(engines)) {
   // 1. the logic, with the stand-in
-  for (const vn of ['computer', 'phone', 'phoneside', 'smallphone', 'tablet', 'smallwindow']) for (const l of ['pt', 'en', 'es']) {
+  await each(['computer', 'phone', 'phoneside', 'smallphone', 'tablet', 'smallwindow'].flatMap((v) => ['pt', 'en', 'es'].map((l) => [v, l])), async ([vn, l]) => {
     const o = { ...V[vn] }; delete o.defaultBrowserType;
     const c = await b.newContext(o); const p = await c.newPage(); const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
@@ -57,7 +58,7 @@ for (const [en, b] of Object.entries(engines)) {
     await p.locator('#play').click(); await p.waitForTimeout(200);
     ok(`${tag} plays again`, await p.evaluate(() => CALLS.at(-1)[0] === 'new' && document.body.dataset.state === 'film'));
     ok(`${tag} no errors`, !errs.length, errs.join('|')); await c.close();
-  }
+  });
   // 2. sound refused, slow script, script missing, language changed while loading, odd addresses
   { const c = await b.newContext({ ...V.computer }); const p = await c.newPage();
     await p.addInitScript('window.BLOCK=1'); await p.route('**/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE })); await p.goto(U + '?lang=xx');
@@ -80,7 +81,7 @@ for (const [en, b] of Object.entries(engines)) {
 }
 // 4. the real YouTube, for information: a data centre may be asked to sign in
 const chrome = await chromium.launch({ channel: 'chrome' });
-for (const [en, b] of [['chrome', chrome], ['webkit', engines.webkit]]) for (const vn of ['computer', 'phone']) for (const l of ['pt', 'en', 'es']) {
+await each([['chrome', chrome], ['webkit', engines.webkit]].flatMap((e) => ['computer', 'phone'].flatMap((v) => ['pt', 'en', 'es'].map((l) => [e, v, l]))), async ([[en, b], vn, l]) => {
   const o = { ...V[vn] }; delete o.defaultBrowserType;
   const c = await b.newContext(o); const p = await c.newPage(); await p.goto(U + `?lang=${l}`); await p.waitForTimeout(2500); await p.locator('#play').click(); await p.waitForTimeout(25000);
   const f = p.frames().find((f) => f.url().includes('/embed/'));
@@ -88,6 +89,6 @@ for (const [en, b] of [['chrome', chrome], ['webkit', engines.webkit]]) for (con
   console.log('REAL', en, vn, l, JSON.stringify(info), 'note:', await p.locator('#note').textContent());
   await p.screenshot({ path: `shots/real-${en}-${vn}-${l}.jpg`, type: 'jpeg', quality: 85 });
   await c.close();
-}
+});
 await chrome.close(); for (const b of Object.values(engines)) await b.close();
 console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);
