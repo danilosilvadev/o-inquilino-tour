@@ -46,11 +46,13 @@ a { color: inherit; text-decoration: none; }
   background: linear-gradient(to top, #000 0, rgb(0 0 0 / 0.6) 4rem, transparent 11rem);
 }
 /* the cloth on the left half of the plate is where the title is sewn */
-.door { position: absolute; left: 0; top: 46%; width: min(50vw, 98vh); transform: translateY(-50%); mix-blend-mode: screen; }
+.door { position: absolute; left: 0; top: 46%; transform: translateY(-50%);
+  /* never as far as the white arm, however the plate is cropped */
+  width: max(280px, min(47vw, 80vw - 46vh)); mix-blend-mode: screen; }
 h1 { position: relative; font: inherit; aspect-ratio: 12 / 5; }
 h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #stitch { display: block; width: 100%; height: 100%; object-fit: contain; background: none; pointer-events: none; }
-.below { padding-left: 13%; margin-top: -9%; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(1.3rem, 3.6vh, 2.2rem); }
+.below { position: relative; z-index: 1; padding-left: 13%; margin-top: -8%; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(1.3rem, 3.6vh, 2.2rem); }
 .by { color: var(--ash); font-size: 1rem; letter-spacing: 0.5em; }
 .play {
   display: flex; align-items: center; gap: 1rem;
