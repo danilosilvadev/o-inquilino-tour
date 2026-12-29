@@ -50,11 +50,11 @@ for (const [en, b] of Object.entries(engines)) {
     ok(`${tag} player full width, nothing over it`, g.f[0] === 0 && g.f[2] === g.w && g.f[1] + g.f[3] <= g.strip + 0.5, JSON.stringify(g));
     await p.screenshot({ path: `shots/${en}-${vn}-${l}-2-film.jpg`, type: 'jpeg', quality: 70 });
     const o2 = l === 'en' ? 'es' : 'en';
-    await p.evaluate(() => { P.t = 700; }); await p.locator(`[data-lang=${o2}]`).click();
+    await p.evaluate(() => { P.t = 700; }); await p.locator(`button[data-lang=${o2}]`).click();
     ok(`${tag} language keeps place`, await p.evaluate((id) => { const c = CALLS.at(-1); return c[0] === 'load' && c[1].videoId === id && c[1].startSeconds === 700; }, ID[o2]) && new URL(p.url()).pathname.endsWith(`/${o2}/`) && !p.url().includes('lang='));
-    await p.evaluate(() => { P.t = 900; P.set(2); }); await p.locator('[data-lang=pt]').click();
+    await p.evaluate(() => { P.t = 900; P.set(2); }); await p.locator('button[data-lang=pt]').click();
     if (l !== 'pt' || true) ok(`${tag} paused stays paused`, await p.evaluate((id) => { const c = CALLS.at(-1); return c[0] === 'cue' && c[1].videoId === id && c[1].startSeconds === 900; }, ID.pt) && new URL(p.url()).pathname.endsWith('/o-inquilino-tour/'));
-    await p.locator(`[data-lang=${o2}]`).click();
+    await p.locator(`button[data-lang=${o2}]`).click();
     await p.evaluate(() => P.set(0)); await p.waitForTimeout(200);
     ok(`${tag} end`, await p.evaluate(() => document.body.dataset.state === 'end' && !document.querySelector('iframe') && !document.querySelector('#links').hidden));
     await p.screenshot({ path: `shots/${en}-${vn}-${l}-3-end.jpg`, type: 'jpeg', quality: 70 });
@@ -72,10 +72,10 @@ for (const [en, b] of Object.entries(engines)) {
     await p.locator('#play').click(); await p.waitForTimeout(300); ok(`${en} refused sound says tap`, (await p.locator('#note').textContent()).startsWith('toque')); await c.close(); }
   { const c = await b.newContext({ ...V.computer }); const p = await c.newPage();
     await p.route('**/iframe_api', async (r) => { await new Promise((s) => setTimeout(s, 3000)); r.fulfill({ contentType: 'text/javascript', body: FAKE }); });
-    await p.goto(U, { waitUntil: 'commit' }); await p.locator('#play').click(); await p.locator('[data-lang=es]').click(); await p.waitForTimeout(3600);
+    await p.goto(U, { waitUntil: 'commit' }); await p.locator('#play').click(); await p.locator('button[data-lang=es]').click(); await p.waitForTimeout(3600);
     ok(`${en} slow script, language changed meanwhile`, await p.evaluate((id) => CALLS.length === 1 && CALLS[0][1] === id, WIDE.es)); await c.close(); }
   { const c = await b.newContext({ ...V.computer }); const p = await c.newPage(); await p.route('**/iframe_api', (r) => r.abort()); await p.goto(U); await p.locator('#play').click(); await p.waitForTimeout(500);
-    ok(`${en} no script, plain player`, ((await p.locator('.film iframe').getAttribute('src')) ?? '').includes(WIDE.pt)); await p.locator('[data-lang=en]').click();
+    ok(`${en} no script, plain player`, ((await p.locator('.film iframe').getAttribute('src')) ?? '').includes(WIDE.pt)); await p.locator('button[data-lang=en]').click();
     ok(`${en} no script, language`, ((await p.locator('.film iframe').getAttribute('src')) ?? '').includes(WIDE.en)); await c.close(); }
   // 3. a vertical film once there is one, and turning the phone
   { const c = await b.newContext({ ...V.phone, defaultBrowserType: undefined }); const p = await c.newPage(); await p.route('**/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
@@ -83,7 +83,7 @@ for (const [en, b] of Object.entries(engines)) {
     await p.screenshot({ path: `shots/${en}-phone-vertical-ready.jpg`, type: 'jpeg' });
     await p.evaluate(() => { P.t = 50; }); await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400);
     ok(`${en} turned phone takes wide, same place`, await p.evaluate((id) => CALLS.at(-1)[1].videoId === id && CALLS.at(-1)[1].startSeconds === 50, WIDE.pt));
-    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400); await p.locator('[data-lang=en]').click(); await p.waitForTimeout(200);
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400); await p.locator('button[data-lang=en]').click(); await p.waitForTimeout(200);
     await p.evaluate(() => P.o.events.onError({ data: 150 })); await p.waitForTimeout(200);
     ok(`${en} refused vertical falls back to wide`, await p.evaluate((id) => CALLS.at(-1)[1].videoId === id, WIDE.en) && (await p.locator('#note').textContent()) === 'turn the device');
     await p.evaluate(() => P.o.events.onError({ data: 150 })); ok(`${en} refused wide says so`, (await p.locator('#note').textContent()).startsWith('the film did not open')); await c.close(); }
