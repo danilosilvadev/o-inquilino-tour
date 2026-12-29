@@ -21,7 +21,12 @@ let ready = false;
 let onScreen = null;    // the video id that is loaded
 let nudge = 0;
 
-const videoId = () => (upright.matches && FILMS[lang].tall) || FILMS[lang].wide;
+// a vertical film that YouTube won't open gives its place to the wide one
+const refused = new Set();
+const videoId = () => {
+  const { wide, tall } = FILMS[lang];
+  return upright.matches && tall && !refused.has(tall) ? tall : wide;
+};
 
 // ── the words on the page ─────────────────────────────
 function write() {
@@ -51,7 +56,7 @@ function say(text = '', withLink = false) {
   a.textContent = WORDS[lang].out;
   note.append(' · ', a);
 }
-const turnHint = () => (upright.matches && innerWidth < 700 && !FILMS[lang].tall ? WORDS[lang].turn : '');
+const turnHint = () => (upright.matches && innerWidth < 700 && videoId() === FILMS[lang].wide ? WORDS[lang].turn : '');
 
 function setState(s) {
   document.body.dataset.state = s;
@@ -101,7 +106,11 @@ function open(id) {
       },
       onStateChange: onState,
       onAutoplayBlocked: () => { clearTimeout(nudge); say(WORDS[lang].tap); },
-      onError: () => { clearTimeout(nudge); say(WORDS[lang].broken, true); },
+      onError: () => {
+        clearTimeout(nudge);
+        if (onScreen === FILMS[lang].tall) { refused.add(onScreen); say(turnHint()); return swap(); }
+        say(WORDS[lang].broken, true);
+      },
     },
   });
 }
