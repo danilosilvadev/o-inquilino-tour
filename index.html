@@ -3,55 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#000000" />
   <title>O Inquilino</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=IBM+Plex+Mono:wght@300&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://www.youtube.com" />
   <link rel="stylesheet" href="/src/styles.css" />
 </head>
-<body>
-  <div id="stage" class="stage-root"></div>
+<body data-state="gate">
+  <main id="film" class="film" hidden></main>
 
-  <section id="gate" class="veil">
-    <p class="gate-eyebrow">o inquilino</p>
-    <h1 class="gate-ask" id="gateAsk">Você está<br /><em>em seu corpo?</em></h1>
-    <div class="gate-choices">
-      <button class="gate-btn" data-answer="sim">SIM</button>
-      <button class="gate-btn" data-answer="nao">NÃO</button>
-    </div>
-    <p class="gate-reply" id="gateReply">&nbsp;</p>
-    <div class="gate-lang" id="gateLang">
-      <button data-lang="pt" class="on">português</button>
-      <button data-lang="en">english</button>
-      <button data-lang="es">español</button>
+  <section id="gate" class="gate">
+    <div class="plate"></div>
+    <div class="door">
+      <h1 id="title">O Inquilino</h1>
+      <button id="play" class="play" type="button"><span class="tri"></span><span id="playLabel">Assistir</span></button>
+      <nav id="links" class="links" hidden>
+        <a href="https://www.instagram.com/dansescritor">Instagram</a>
+        <a href="https://www.youtube.com/@dansescritor">YouTube</a>
+      </nav>
     </div>
   </section>
 
-  <section id="intro" class="intro hidden">
-    <div class="title-lens" id="titleLens"><div class="title-space" id="titleSpace"></div></div>
-  </section>
-
-  <div id="interlude" class="interlude"><span id="interludeName"></span></div>
-
-  <section id="end" class="veil hidden">
-    <h2 class="fim" id="fim">Fim</h2>
-    <nav class="links" id="endLinks"></nav>
-  </section>
-
-  <div id="rotate" class="rotate">
-    <span id="rotateAsk">vire o aparelho</span>
-    <em id="rotateOr">ou toque para continuar assim</em>
-  </div>
-
-  <div id="chrome" class="hidden">
-    <div class="hud tl"><span class="sub">um poema atravessado</span></div>
-    <button class="hud bl sound" id="soundBtn"><span class="dot"></span><span id="soundLabel">SOM ON</span></button>
-    <div class="hud piece off" id="piece"></div>
-    <button class="hud play" id="playBtn" aria-label="tocar"><span class="tri"></span><span id="playLabel">TOCAR</span></button>
-    <div class="hud br"><div class="rail" id="rail"><i id="railFill"></i></div></div>
-    <div class="hud hint" id="hint">role para atravessar</div>
-  </div>
+  <footer class="strip">
+    <p id="note" class="note" role="status"></p>
+    <nav id="langs" class="langs">
+      <button type="button" data-lang="pt" lang="pt-BR">português</button>
+      <button type="button" data-lang="en" lang="en">english</button>
+      <button type="button" data-lang="es" lang="es">español</button>
+    </nav>
+  </footer>
 
   <script type="module" src="/src/main.js"></script>
 </body>

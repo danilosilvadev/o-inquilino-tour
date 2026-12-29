@@ -1,15 +1,16 @@
-# O Inquilino — Tour
+# O Inquilino
 
-Dani's poem *O Inquilino* staged as a single continuous piece: **6 cantos, 24
-parts, 93 paragraphs**, read end to end without ever loading a page twice.
+The site of Dan Si's poem *O Inquilino*: the film of the whole poem, filling the
+screen, in Portuguese, English and Spanish.
 
-The structural idea is borrowed from [santionispirits.com](https://santionispirits.com)
-(Active Theory / Hydra): there is no page, there is one continuous world, and
-scrolling is time. Everything else comes from the poem.
+The films play from [YouTube](https://www.youtube.com/@dansescritor). Which video
+plays is set in one place, `src/films.js`: for each language a `wide` film
+(computers, a phone on its side) and a `tall` one (a phone held upright). While
+`tall` is `null`, an upright phone plays the wide film. All of them run to the
+same clock, so changing the language or turning the phone keeps the place.
 
----
-
-## Run it
+- `?lang=en` and `?lang=es` open the site in English or Spanish; Portuguese is the default.
+- The language buttons sit in the black under the film, never over YouTube's player: its terms forbid that.
 
 ```bash
 npm install
@@ -17,163 +18,14 @@ npm run dev      # http://127.0.0.1:5180
 npm run build    # static bundle in dist/
 ```
 
-- `/` starts at Canto I, part ✳ and runs to the end of the poem.
-- `?part=III-2` opens any part directly.
-- `?lang=en` / `?lang=es` opens the English or Spanish reading; the gate offers
-  the same choice. The poem is Portuguese and that is the default.
-- `?debug` exposes `SCENE`, `SCRUB`, `PART`, `JUMP(t)`, `TICK(n)`, `GOTO(i)`.
-- `?auto` skips the threshold (used by the test sweep).
-- `/sweep.html` loads all 24 parts in turn and reports failures.
+A push to `main` publishes the site.
 
----
+## The poem
 
-## The tongues
+`tools/structure.json` is the poem, `structure.en.json` and `structure.es.json`
+its translations. The 24 plates are in `images/`.
 
-The poem is Portuguese: `tools/structure.json`, and nothing touches it. The
-English and Spanish are second readings — `structure.en.json`, `structure.es.json`
-— with the same paragraphs in the same places, so they take the same plates,
-moves and beats. `python3 tools/build-parts.py --lang en` writes
-`src/poem/parts.en.json`; the interface strings live in `TONGUES` in
-`src/main.js`. The title flown past the reader is in their tongue — *The Tenant*,
-*El Inquilino*; the tab and the gate keep *O Inquilino*.
+## The earlier site
 
----
-
-## The rule
-
-**Nothing illustrates the text.** The first version of this did — a line about a
-heart got a heart prop, a line about scratching got scratch marks — and it read
-as a picture book. The figure now never performs. He stands, and barely: breath,
-and the small sway nobody can suppress. He is a *tenant*; things happen to him.
-
-What changes between parts is what the room does to him, drawn from a grammar
-of ten moves:
-
-| move | what it does |
-|---|---|
-| `double` | the same body, a moment behind itself |
-| `afterimage` | he leaves copies of himself where he has been |
-| `erase` | the lucidity does not light him, it takes him off the paper |
-| `pulse` | the room throbs on a beat he does not share |
-| `press` | the corridor closes in |
-| `tilt` | the room stops being level |
-| `sink` | the floor takes him |
-| `cold` | the light goes blue and thin |
-| `swarm` | the dark has grain moving in it |
-| `stretch` | the space gets longer than it should be |
-
-Each part composes its own mixture. The table lives in `tools/build-parts.py`
-and is the score for the images — it is read from the poem, not generated.
-
----
-
-## The stage
-
-No renderer, no dependencies. An SVG landscape, a skeleton drawn with a dozen
-lines, and the stanza in HTML over the top. 34 KB, 12 KB gzipped.
-
-**Six landscapes, one per canto.** The first build had one corridor behind the
-whole poem, so twenty-four parts looked identical while the writing changed
-completely. Each canto now has its own dark, near-empty place:
-
-| canto | the place |
-|---|---|
-| I | a floor and one lit doorway, far off, narrowing |
-| II | two masses pressing in, and a ceiling coming down |
-| III | no ground at all — a void, a slow drip, points drifting apart |
-| IV | a heavy ground that swells like something breathes under it |
-| V | the only canto with someone else in it; the floor lifts, then two holes |
-| VI | an empty field, ash falling, a ring worn into the ground |
-
-None of them illustrate a line. They are the shape of the feeling the canto
-happens inside. The figure never mimes the words either — each canto only
-changes how he holds himself while he stands in it.
-
-`src/stage/Skeleton.js` is all angles, so a pose is just numbers and poses
-interpolate. `src/stage/Landscapes.js` holds the six.
-
-
-## Sound
-
-**The music** is one piece per canto, looped under the whole canto and
-crossfaded into the next as the canto card comes up (`src/core/Bed.js`); a
-single part can have its own, and the last one does. The map lives in `BEDS`
-in `src/main.js`: for each piece, where the recording
-really starts and ends (its silences are skipped and the loop is cut there) and
-a gain that levels it against the others, measured with `ffmpeg -af ebur128`
-and brought near -20 LUFS. Each piece is fetched while the canto before it
-plays, so a crossing never waits on the network.
-
-| canto | piece |
-|---|---|
-| I | `bed.mp3` — the early bed |
-| II | `lacrimosa.mp3` — Mozart, Lacrimosa |
-| III | `marais.mp3` — Marin Marais, Prélude en harpègement |
-| IV | `serenade.mp3` — Schubert, Ständchen (arr. Liszt) |
-| V | `bed-2.mp3` — the nocturne |
-| VI | `ave-maria-lobe.mp3` — Ave Maria, Javi Lobe rework |
-| VI ✳✳✳ and Fim | `ave-maria.mp3` — Ave Maria, Michał Lorenc; not taken down with the picture |
-
-**The narration** is the poem read aloud in Portuguese, one clip per paragraph,
-generated by `tools/narrate.py` (Kyutai pocket-tts). The score ducks underneath
-the voice and eases back after.
-
-```bash
-python3 tools/cut-score.py --list          # the whole music map
-python3 tools/cut-score.py --part IV-2     # cut one part's slice
-python3 tools/narrate.py --all             # every part, one model load
-python3 tools/narrate.py --part I-1 --voice-wav ~/dani.wav   # clone a real voice
-```
-
-The narration is currently a stock voice (`rafael`). Point `--voice-wav` at
-20–30 seconds of Dani speaking and it becomes his.
-
----
-
-## Structure
-
-```
-src/
-  main.js                 boot, threshold, loader, render loop, part handover
-  config/base.json        the shared look — tune the piece here
-  config/figure-back.json the cutout rig: parts, pivots, joints
-  config/vo-*.json        narration manifests, one per part
-  poem/parts.json         all 24 parts: beats, lines, camera stations, moves
-  scenes/PartScene.js     the room, the swarm, the figures, the words
-  core/
-    CutoutFigure.js       rigid cutout animation of the drawing
-    Scrubber.js           the virtual playhead — the document never scrolls
-    Post.js               film pass: iris, tremor, bleed, grain, vignette
-    Score.js              this part's slice of the Adagio
-    Narration.js          the poem read aloud, with the score ducking
-    Heartbeat.js          synthesised lub-dub and room tone
-tools/                    the pipeline: poem → stage directions → assets
-```
-
----
-
-## Testing
-
-`sweep.html` loads every part in an iframe, runs its whole timeline, and checks
-the text built, the figure loaded and WebGL is alive. It reports per-part status
-plus whether that part's music and narration exist on disk.
-
-Note: a hidden browser tab suspends `requestAnimationFrame` completely. That is
-why the render loop is split into `frame()` (scheduling) and `step()` (work),
-and why the transition fade runs on a timer instead — a fade that depends on rAF
-strands a reader who switches tabs mid-handover on a black screen.
-
----
-
-## Not done
-
-- **Dani's own voice.** Needs a recording; the flag is wired.
-- **The seated drawing** is extracted (`public/character/seated.png`) but unused.
-  Canto II's *"Passo os dias preso no meu quarto"* is almost a description of it.
-- **The profile views** are extracted and unused. A part that wants a forward
-  lean needs the side view, because from behind a lean is foreshortened away.
-- **Per-part tuning.** All 24 parts render and are staged from the moves table,
-  but only Canto I has been looked at frame by frame.
-- **Music licensing.** The Adagio is a YouTube rip of a specific performance.
-  Fine locally; a public version needs a recording with clear rights. The cut
-  points are data, so swapping the source is one path change.
+Until December 2026 this was a poem to scroll through, drawn plate by plate. All
+of it, with its music and its art, is kept at the tag `scrolling-site`.

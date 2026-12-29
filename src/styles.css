@@ -1,357 +1,100 @@
+@font-face { font-family: "Instrument Serif"; src: url("/fonts/InstrumentSerif-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 300; src: url("/fonts/IBMPlexMono-Light.ttf"); font-display: swap; }
+
 :root {
-  --ink:   #0a0a09;
-  --bone:  #e8e2d6;
-  --ash:   #7d7668;
-  --line:  #b9b1a2;
-  /* the plates have an engraved serif stitched into them; the screen type
-     should answer it rather than compete. ?font= switches these live. */
+  --bone: #efe9dc;
+  --ash:  #9a9284;
   --serif: "Instrument Serif", Georgia, serif;
-  --serif-weight: 400;
-  --serif-tracking: 0;
-  --mono:  "IBM Plex Mono", ui-monospace, monospace;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* the film is 2.4:1, so on a common screen it has black above and below it.
+     The strip sits in that black and takes nothing from the picture. */
+  --strip: calc(44px + env(safe-area-inset-bottom));
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
 
-html, body {
-  height: 100%;
-  overflow: hidden;
-  background: var(--ink);
-  color: var(--bone);
-  font-family: var(--mono);
-  -webkit-font-smoothing: antialiased;
-  overscroll-behavior: none;
-  cursor: crosshair;
+html, body { height: 100%; overflow: hidden; background: #000; color: var(--bone); }
+body {
+  position: fixed; inset: 0;
+  font: 300 0.72rem/1 var(--mono);
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-underline-offset: 0.3em; }
+:focus-visible { outline: 1px solid var(--bone); outline-offset: 4px; }
 
-/* ── the stage ───────────────────────────────────────── */
-.stage-root { position: fixed; inset: 0; }
+/* ── the film ──────────────────────────────────────── */
+.film { position: absolute; inset: 0 0 var(--strip); }
+.film iframe { display: block; width: 100%; height: 100%; border: 0; }
 
+/* ── the way in ────────────────────────────────────── */
+.gate { position: absolute; inset: 0; }
 .plate {
   position: absolute; inset: 0;
-  width: 100%; height: 100%;
+  background: url("/img/plate.webp") 72% 40% / cover no-repeat;
 }
-
-/* the landscape is drawn in thin light on near-black */
-.edge  { stroke: var(--line); stroke-width: 0.7; opacity: 0.42; }
-.form  { stroke: var(--line); opacity: 0.32; }
-.mass  { fill: #060605; }
-.glow  { fill: var(--bone); opacity: 0.4; }
-.hole  { fill: #000; opacity: 0.5; }
-.ring  { stroke: var(--line); stroke-width: 0.6; opacity: 0.4; }
-.dust, .ash { fill: var(--line); }
-.drip  { fill: var(--line); opacity: 0.6; }
-
-/* he is small, and drawn in the same light as the place */
-.bone { stroke: var(--bone); opacity: 0.9; }
-.head { fill: none; stroke: var(--bone); stroke-width: 1.1; opacity: 0.9; }
-
-/* ── the words ───────────────────────────────────────── */
-.words { position: fixed; inset: 0; pointer-events: none; }
-
-/* The thread plates are busy edge to edge, unlike paper with space around it,
-   so the words need their own ground. A soft scrim, not a box. */
-.stanza {
-  position: absolute;
-  top: 50%;
-  left: 6vw;
-  transform: translateY(-50%);
-  /* set per stanza by its length: a long paragraph gets a wider measure
-     rather than becoming a tall ribbon */
-  max-width: min(var(--w, 30ch), 44vw);
-  padding: 1.6rem 2rem;
-  text-shadow: 0 1px 14px rgba(0,0,0,0.95), 0 0 34px rgba(0,0,0,0.8);
-  background: radial-gradient(ellipse at center,
-              rgba(6,6,5,0.82) 0%, rgba(6,6,5,0.66) 45%, rgba(6,6,5,0) 78%);
-  font-family: var(--serif);
-  font-size: clamp(1.05rem, 1.9vw, 1.7rem);
-  line-height: 1.55;
-  opacity: 0;
-  transition: opacity 420ms ease;
-  will-change: opacity, transform;
+.plate::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, #000 0, rgb(0 0 0 / 0.55) 5rem, transparent 12rem);
 }
-.stanza.right { left: auto; right: 6vw; text-align: right; }
-.stanza span { display: block; }
-
-/* ── the threshold ───────────────────────────────────── */
-.veil {
-  position: fixed; inset: 0; z-index: 20;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(1.6rem, 4vh, 3rem);
-  background: var(--ink); text-align: center;
-  transition: opacity 900ms ease, filter 900ms ease;
+.door {
+  position: absolute; left: 7vw; top: 50%; transform: translateY(-54%);
+  display: flex; flex-direction: column; align-items: flex-start; gap: clamp(1.4rem, 4.4vh, 2.8rem);
 }
-.veil.out { opacity: 0; filter: blur(12px); pointer-events: none; }
-.hidden { display: none !important; }
-
-.gate-eyebrow { font-size: 0.68rem; letter-spacing: 0.42em; text-transform: uppercase; color: var(--ash); }
-.gate-ask { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 7vw, 5.4rem); line-height: 1; }
-.gate-ask em { font-style: italic; color: var(--ash); }
-.gate-choices { display: flex; gap: clamp(2rem, 8vw, 6rem); }
-.gate-btn {
-  background: none; border: 1px solid rgba(232,226,214,0.32); color: var(--bone);
-  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.28em;
-  padding: 0.85rem 1.9rem 0.85rem 2.1rem; cursor: crosshair;
-  transition: background 300ms, border-color 300ms, letter-spacing 300ms;
+h1 {
+  font: 400 clamp(3.4rem, 9vw, 9rem)/0.92 var(--serif);
+  max-width: 5.4em; letter-spacing: -0.01em;
 }
-.gate-btn:hover { background: rgba(232,226,214,0.06); border-color: var(--bone); letter-spacing: 0.36em; }
-.gate-reply { min-height: 1.4em; font-family: var(--serif); font-style: italic; color: var(--ash); opacity: 0; transition: opacity 500ms; }
-.gate-reply.show { opacity: 1; }
-/* the poem is Portuguese; the other tongue is offered, not pushed */
-.gate-lang {
-  position: absolute; bottom: 2.4rem; display: flex; gap: 1.6rem;
-  font-size: 0.6rem; letter-spacing: 0.26em; text-transform: uppercase;
-}
-.gate-lang button {
-  background: none; border: 0; padding: 0; cursor: crosshair; font: inherit;
-  letter-spacing: inherit; text-transform: inherit; color: var(--ash); opacity: 0.45;
-  transition: opacity 300ms, color 300ms;
-}
-.gate-lang button:hover { opacity: 1; }
-.gate-lang button.on { color: var(--bone); opacity: 1; }
-
-/* ── chrome ──────────────────────────────────────────── */
-#chrome { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
-.hud {
-  position: absolute; display: flex; gap: 0.65rem;
-  font-size: 0.6rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--ash);
-}
-.tl { top: 2rem; left: 2.2rem; flex-direction: column; gap: 0.35rem; }
-.tl .title { color: var(--bone); letter-spacing: 0.4em; }
-.tl .sub { font-family: var(--serif); font-style: italic; letter-spacing: 0.05em; text-transform: none; font-size: 0.85rem; }
-.tr { top: 2rem; right: 2.2rem; align-items: baseline; }
-.tr .mark { color: var(--bone); letter-spacing: 0.3em; }
-.bl {
-  bottom: 2rem; left: 2.2rem; align-items: center; pointer-events: auto;
-  background: none; border: 0; cursor: crosshair; font-family: var(--mono);
-  font-size: 0.6rem; letter-spacing: 0.26em; color: var(--ash);
-}
-.bl:hover { color: var(--bone); }
-.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--bone); }
-.sound.muted .dot { background: none; box-shadow: inset 0 0 0 1px var(--ash); }
-.br { bottom: 2rem; right: 2.2rem; }
-.rail { position: relative; width: min(26vw, 230px); height: 1px; background: rgba(232,226,214,0.16); }
-.rail i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--bone); }
-.rail b { position: absolute; top: -3px; left: calc(var(--at) * 100%); width: 1px; height: 7px; background: rgba(232,226,214,0.28); }
-.hint {
-  bottom: 2.1rem; left: 50%; transform: translateX(-50%);
-  font-size: 0.58rem; letter-spacing: 0.34em;
-  animation: breathe 3.4s ease-in-out infinite; transition: opacity 700ms;
-}
-.hint.gone { opacity: 0; }
-@keyframes breathe { 0%,100% { opacity: 0.3; } 50% { opacity: 0.8; } }
-
-@media (max-width: 760px) {
-  .tl, .tr { top: 1.2rem; } .tl { left: 1.2rem; } .tr { right: 1.2rem; }
-  .bl { left: 1.2rem; bottom: 1.2rem; } .br { right: 1.2rem; bottom: 1.2rem; }
-  .stanza { left: 6vw; max-width: min(var(--w, 30ch), 82vw); }
-  .stanza.right { right: 6vw; }
-}
-
-/* ── play ────────────────────────────────────────────── */
 .play {
-  bottom: 2rem; left: 50%; transform: translateX(-50%);
-  align-items: center; gap: 0.7rem; pointer-events: auto;
-  background: none; border: 0; cursor: crosshair;
-  font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.3em;
-  color: var(--ash); transition: color 300ms;
+  display: flex; align-items: center; gap: 0.9rem;
+  min-height: 52px; padding: 0 1.7rem 0 1.5rem;
+  border: 1px solid rgb(239 233 220 / 0.55); background: rgb(0 0 0 / 0.45);
+  font-size: 0.82rem; letter-spacing: 0.08em;
+  transition: background 240ms, color 240ms;
 }
-.play:hover { color: var(--bone); }
-.play .tri {
-  width: 0; height: 0;
-  border-left: 7px solid currentColor;
-  border-top: 4.5px solid transparent;
-  border-bottom: 4.5px solid transparent;
-}
-.play.on .tri {
-  border: 0; width: 7px; height: 9px;
-  border-left: 2.5px solid currentColor; border-right: 2.5px solid currentColor;
-}
-.hint { bottom: 5rem; }
-/* what is playing, in a whisper over the play button */
-.piece {
-  bottom: 3.55rem; left: 50%; transform: translateX(-50%); white-space: nowrap;
-  font-family: var(--serif); font-style: italic; text-transform: none;
-  font-size: 0.78rem; letter-spacing: 0.04em; color: var(--ash);
-  opacity: 0.55; transition: opacity 2400ms;
-}
-.piece.off { opacity: 0; }
+.play:hover { background: var(--bone); color: #000; }
+.tri { border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; }
+.links { display: flex; gap: 1.8rem; }
+.links a { padding: 0.8rem 0; color: var(--bone); }
 
-
-/* ── type options, chosen with ?font= ─────────────────── */
-body[data-font="cormorant"] {
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --serif-tracking: 0.012em;
-}
-body[data-font="garamond"] {
-  --serif: "EB Garamond", Georgia, serif;
-  --serif-tracking: 0.004em;
-}
-body[data-font="bodoni"] {
-  --serif: "Bodoni Moda", Georgia, serif;
-  --serif-tracking: 0.008em;
-}
-.stanza { letter-spacing: var(--serif-tracking); }
-body[data-font="cormorant"] .stanza { font-size: clamp(1.25rem, 2.25vw, 2.05rem); font-weight: 300; }
-body[data-font="garamond"] .stanza  { font-size: clamp(1.12rem, 2vw, 1.8rem); }
-body[data-font="bodoni"] .stanza    { font-size: clamp(1.05rem, 1.85vw, 1.65rem); }
-
-
-/* ── between cantos ──────────────────────────────────── */
-/* The plate burns away, and then nothing for a while. The next canto is
-   named once, very faintly, and the dark takes it back before it begins. */
-.interlude {
-  position: fixed; inset: 0; z-index: 15;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--ink);
-  opacity: 0; pointer-events: none;
-  transition: opacity 1600ms ease;
-}
-.interlude.on { opacity: 1; }
-.interlude span {
-  font-family: var(--serif);
-  font-size: clamp(1.1rem, 2.2vw, 1.9rem);
-  letter-spacing: 0.62em;
-  text-transform: uppercase;
+/* ── the strip ─────────────────────────────────────── */
+.strip {
+  position: absolute; inset: auto 0 0; height: var(--strip);
+  padding: 0 max(18px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(18px, env(safe-area-inset-left));
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   color: var(--ash);
-  opacity: 0;
-  transform: scale(0.985);
-  transition: opacity 2400ms ease, transform 6000ms ease;
 }
-.interlude.name span { opacity: 0.5; transform: scale(1); }
+.note { min-width: 0; line-height: 1.35; }
+.langs { display: flex; margin-left: auto; }
+.langs button { min-height: 44px; padding: 0 0.7rem; transition: color 240ms; }
+.langs button:last-child { margin-right: -0.7rem; }
+.langs button:hover, .langs [aria-pressed="true"] { color: var(--bone); }
+.langs [aria-pressed="true"] { text-decoration: underline; text-underline-offset: 0.45em; text-decoration-thickness: 1px; }
 
-
-/* ── the end ─────────────────────────────────────────── */
-#end { z-index: 30; gap: clamp(2.4rem, 7vh, 5rem); }
-.fim {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(3rem, 11vw, 8rem);
-  letter-spacing: 0.06em;
-  color: var(--bone);
-  opacity: 0.92;
-}
-.links { display: flex; gap: clamp(1.8rem, 6vw, 4rem); }
-.links a {
-  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.3em;
-  text-transform: uppercase; color: var(--ash); text-decoration: none;
-  padding-bottom: 0.35rem; border-bottom: 1px solid rgba(232,226,214,0.18);
-  transition: color 320ms, border-color 320ms, letter-spacing 320ms;
-}
-.links a:hover { color: var(--bone); border-color: var(--bone); letter-spacing: 0.38em; }
-
-/* ── turn the phone ──────────────────────────────────── */
-/* orientation lock is refused on iOS, so ask instead of pretending */
-.rotate { display: none; }
-/* only once the reader is through the gate — before that it would cover the
-   gate itself, and the landscape lock is what the gate tap is for */
-@media (max-width: 900px) and (orientation: portrait) {
-  body.in:not([data-portrait="ok"]) .rotate {
-    position: fixed; inset: 0; z-index: 40;
-    display: flex; flex-direction: column; gap: 1.4rem;
-    align-items: center; justify-content: center;
-    background: var(--ink); cursor: pointer;
-  }
-  .rotate span {
-    font-family: var(--mono); font-size: 0.66rem;
-    letter-spacing: 0.34em; text-transform: uppercase; color: var(--ash);
-  }
-  .rotate em {
-    font-family: var(--serif); font-style: italic; font-size: 0.95rem;
-    color: var(--ash); opacity: 0.5;
-  }
-}
-
-
-/* ── the way in ──────────────────────────────────────── */
-/* The title is not a flat card that fades. It is built as a stack of copies
-   at increasing depth, so it has a body, and the whole stack is flown through
-   — the reader ends up inside the words rather than watching them. */
-#intro {
-  position: fixed; inset: 0; z-index: 25;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--ink);
-  opacity: 1; transition: opacity 1200ms ease;
-  overflow: hidden;
-}
-#intro.out { opacity: 0; }
-/* the dark closes in at the edges, so the words arrive out of somewhere */
-#intro::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 48%, transparent 34%, var(--ink) 82%);
-}
-.title-lens {
-  perspective: 1500px;
-  perspective-origin: 50% 46%;
-  will-change: filter;
-  filter: blur(17px);              /* the resting state, so nothing flashes sharp */
-}
-.title-lens.run { animation: title-focus 20000ms linear both; }
-.title-space {
-  display: grid;
-  place-items: center;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-  opacity: 0;                      /* the words do not exist until they drift in */
-}
-.title-space.run { animation: title-approach 20000ms linear both; }
-.title-layer {
-  grid-area: 1 / 1;
-  margin: 0; white-space: nowrap;
-  font-family: var(--serif); font-weight: 400;
-  font-size: clamp(2.6rem, 12vw, 10rem);
-  letter-spacing: 0.015em;
-  color: var(--bone);
-}
-
-/* Turned hard away from the reader and rolled over, the way the reference
-   holds it — we are looking along the side walls of the letters, not at their
-   faces. It never arrives anywhere: the transform is one keyframe to one
-   keyframe with nothing in between, so there is no segment boundary for the
-   motion to slow into. Any easing here, even easing out into a second linear
-   run, stalls the word at the join and reads as a pause. Linear travel under
-   perspective also does the zoom the right way round on its own — the nearer
-   it gets the faster it grows, so the end opens up without being told to. */
-@keyframes title-approach {
-  0%   { transform: translate3d(-9%, 8%, -3500px) rotateZ(-32deg) rotateY(-72deg) rotateX(28deg);
-         opacity: 0; }
-  8%   { opacity: 1; }
-  84%  { opacity: 1; }
-  100% { transform: translate3d(16%, -13%, 1010px) rotateZ(15deg) rotateY(34deg) rotateX(-20deg);
-         opacity: 0; }
-}
-
-/* focus is the lens's job, not the stack's */
-@keyframes title-focus {
-  0%   { filter: blur(18px); }
-  46%  { filter: blur(6px); }
-  78%  { filter: blur(3px); }
-  100% { filter: blur(10px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .title-space.run { animation: title-fade 4200ms ease forwards; }
-  .title-lens.run { animation: none; filter: blur(2px); }
-  @keyframes title-fade { 0%,100% { opacity: 0 } 20%,72% { opacity: 1 } }
-}
-
-
-/* ── a tall frame ────────────────────────────────────── */
-/* The plate goes up top and fills the width; the words take the space it
-   leaves. Left where they are, they kept the desktop measure — the type
-   clamped to its floor and came out unreadable at arm's length. */
+/* ── a phone held upright ──────────────────────────── */
 @media (orientation: portrait) {
-  .stanza {
-    top: 68%;
-    left: 6vw;
-    right: 6vw;
-    max-width: none;
-    padding: 1.1rem 1.2rem;
-    font-size: clamp(1.35rem, 4.3vw, 2.7rem);
-    line-height: 1.5;
-  }
-  .stanza.right { left: 6vw; right: 6vw; }
-  .fim { font-size: clamp(3.4rem, 15vw, 9rem); }
-  .links a { font-size: 0.78rem; }
-  .interlude span { font-size: clamp(1.1rem, 3.4vw, 2rem); }
+  /* the figure above, the words below it */
+  .plate { bottom: 34%; background-position: 74% 100%; }
+  .plate::after { background: linear-gradient(to top, #000 0, transparent 34%); }
+  .door { left: 0; right: 0; top: auto; bottom: calc(var(--strip) + 7vh); transform: none; align-items: center; text-align: center; }
+  h1 { font-size: clamp(3.4rem, 17vw, 7rem); max-width: none; }
+  .strip { justify-content: center; }
+  .langs { margin: 0; }
+  .langs button:last-child { margin-right: 0; }
+  /* there is always black under an upright film: room for the note above */
+  body[data-state="film"] { --strip: calc(84px + env(safe-area-inset-bottom)); }
+  body[data-state="film"] .strip { flex-direction: column; justify-content: flex-end; gap: 0.3rem; text-align: center; }
+  body[data-state="film"] .langs { margin: 0 auto; }
 }
+
+/* ── a phone on its side ───────────────────────────── */
+@media (orientation: landscape) and (max-height: 480px) {
+  :root { --strip: calc(36px + env(safe-area-inset-bottom)); }
+  .langs button { min-height: 36px; }
+  .door { top: 46%; }
+  h1 { font-size: clamp(3rem, 19vh, 5rem); }
+  .play { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
